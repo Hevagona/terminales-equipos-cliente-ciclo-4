@@ -41,7 +41,8 @@ A diferencia de un script paso a paso (`bash`), Ansible describe el **estado fin
 
 **2.ª corrida (`ansible-playbook provisionar.yml`):**
 ```text
-[COMPLETAR: pega aquí el PLAY RECAP real de la 2.ª corrida en el Codespace — debe mostrar changed=0 y failed=0]
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=13   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
 ```
 
 **Prueba negativa sin clave (`env -u REGISTRO_CLAVE ansible-playbook provisionar.yml`):**
