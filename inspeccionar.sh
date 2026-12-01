@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 # Mira cómo está el servidor de pruebas. No cambia nada.
- 
-
-#!/usr/bin/env bash
-# Mira cómo está el servidor de pruebas. No cambia nada.
 
 echo "== 1. Programa sqlite3"
 command -v sqlite3 || echo "NO está instalado"
