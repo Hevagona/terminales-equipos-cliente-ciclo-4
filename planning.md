@@ -71,14 +71,14 @@ Ejecutas los comandos de prueba indicados
 
 | Componente | Estado | Detalle |
 | :--- | :---: | :--- |
-| `requirements-infra.txt` | **Falta** | No existe; se requiere fijar Ansible. |
-| `provisionar.yml` (Pruebas) | **A medias** | Crea usuario y carpeta, maneja secreto con `assert`/`no_log`, pero falta copiar la app, crear el virtualenv, instalar dependencias e inicializar la base de datos con verificación idempotente. |
-| `produccion.yml` (Producción) | **Falta** | No existe; debe aislar `/opt/registro-prod`, usuario `registro-prod`, clave `REGISTRO_CLAVE_PROD` y base de datos limpia. |
-| `inspeccionar.sh` | **Listo** | Enmascara la clave correctamente (solo requiere limpiar un encabezado duplicado). |
-| `README.md` | **A medias** | Falta la guía paso a paso completa para que un tercero reconstruya ambos ambientes sin intervención manual. |
-| `PROVISION.md` | **Falta** | Falta documentar punto de partida, idempotencia, tabla de alcance, manejo de secretos y sección de uso de IA. |
-| `VERIFICACION_AMBIENTES.md` | **Falta** | Falta evidencia real de intento de acceso cruzado, equivalencia Factor X, diferencia no prevista y análisis de costos/aislamiento. |
-| Repositorio sin secretos | **Listo** | Verificado; no hay claves reales en el código actual. |
+| `requirements-infra.txt` | **Listo** | Fija `ansible-core==2.17.6`. |
+| `provisionar.yml` (Pruebas) | **Listo (por probar)** | Completo e idempotente; falta correr y pegar evidencia del Codespace. |
+| `produccion.yml` (Producción) | **Listo (por probar)** | Creado con aislamiento (`registro-prod`, `/opt/registro-prod` en `0750`, `0600`, `REGISTRO_CLAVE_PROD` distinta, sin datos de prueba); falta correr y pegar evidencia. |
+| `inspeccionar.sh` | **Listo** | Enmascara `REGISTRO_CLAVE` y se limpió el encabezado duplicado. |
+| `README.md` | **Listo (por auditar)** | Guía completa desde cero para pruebas (puerto 5000) y producción (puerto 5001). |
+| `PROVISION.md` | **Plantilla lista** | Redactado con alcance, explicación y seguridad; faltan los `[COMPLETAR]` con evidencia real del Codespace. |
+| `VERIFICACION_AMBIENTES.md` | **Plantilla lista** | Redactado con comandos y análisis; faltan los `[COMPLETAR]` con salidas reales y decisiones de la estudiante. |
+| Repositorio sin secretos | **Listo** | Verificado; sin claves reales en el código actual (falta pegar verificación `git grep` del Codespace). |
 
 ---
 
@@ -89,52 +89,21 @@ Ejecutas los comandos de prueba indicados
   - *Prueba en Codespace:* `pip install -r requirements-infra.txt` y `ansible --version`.
 
 ### Fase 2: Completar Ambiente de Pruebas (Prompt 2 - Parte 2)
-- [x] **Paso 2.1:** Extender `provisionar.yml` para:
-  - Copiar los archivos de la app (`app.py`, `requirements.txt`, `crear_db.py`).
-  - Crear el entorno virtual (`venv`) en `/opt/registro/venv`.
-  - Instalar `requirements.txt` en ese venv.
-  - Ejecutar `crear_db.py` para crear `registro.db`.
-  - Crear una visita inicial de verificación de manera idempotente (`register` + `when`).
-- [ ] **Paso 2.2:** Probar en Codespace nuevo:
-  - 1.ª corrida: instala todo.
-  - 2.ª corrida: verifica idempotencia (`changed=0`).
-  - 3.ª corrida sin variable: verifica que falle en el `assert`.
-  - Comprobar permisos: `cat /opt/registro/registro.env` da `Permission denied`.
-  - Levantar la app de pruebas en puerto 5000 y registrar visita.
+- [x] **Paso 2.1:** Extender `provisionar.yml` para copiar la app, crear `venv`, instalar dependencias, inicializar BD e insertar visita inicial idempotente.
+- [ ] **Paso 2.2:** Probar `provisionar.yml` en un Codespace nuevo y guardar el `PLAY RECAP` (`changed=0`) para `PROVISION.md`.
 
 ### Fase 3: Ambiente de Producción Segmentado (Prompt 3)
-- [ ] **Paso 3.1:** Crear `produccion.yml`:
-  - Usuario propio: `registro-prod` (dueño de `/opt/registro-prod`).
-  - Carpeta en modo `0750` y `registro.env` en `0600` con `no_log: true`.
-  - Clave tomada de `REGISTRO_CLAVE_PROD`.
-  - `assert` que verifique que existe y que es distinta a `REGISTRO_CLAVE`.
-  - Sin datos ni visitas de prueba.
-- [ ] **Paso 3.2:** Probar en Codespace:
-  - 2.ª corrida con `changed=0`.
-  - Validación con claves iguales para ver que el `assert` detenga el despliegue.
+- [x] **Paso 3.1:** Crear `produccion.yml` con usuario `registro-prod`, carpeta `/opt/registro-prod` (`0750`), `registro.env` (`0600`, `no_log`), `REGISTRO_CLAVE_PROD` distinta a `REGISTRO_CLAVE` y sin datos de prueba.
+- [ ] **Paso 3.2:** Probar `produccion.yml` en el Codespace (`changed=0` y validación de claves iguales) y pegar el `PLAY RECAP` en `PROVISION.md`.
 
 ### Fase 4: Pruebas de Seguridad y Factor X (Prompts 4 y 5)
-- [ ] **Paso 4.1:** Ejecutar el intento controlado de acceso desde `registro` hacia `/opt/registro-prod`:
-  - Intentar leer `registro.env`.
-  - Intentar leer visitas en SQLite.
-  - Intentar borrar visitas en SQLite.
-  - Copiar la evidencia real a `VERIFICACION_AMBIENTES.md`.
-- [ ] **Paso 4.2:** Ejecutar comandos de equivalencia entre pruebas y producción:
-  - Comparar `pip freeze`, versiones de Python, esquema de base de datos y zona horaria.
-  - Registrar la diferencia no prevista y argumentar la decisión en `VERIFICACION_AMBIENTES.md`.
-  - Redactar la decisión económica sobre aislamiento para una tienda pequeña.
+- [x] **Paso 4.1 (Preparación):** Crear plantilla de `VERIFICACION_AMBIENTES.md` con comandos de intento controlado de acceso y equivalencia.
+- [ ] **Paso 4.2 (Ejecución en Codespace):** Correr el intento controlado de acceso y los comandos `diff` de equivalencia en el Codespace, pegar las salidas reales en `VERIFICACION_AMBIENTES.md` y redactar las decisiones en los espacios `[COMPLETAR]`.
 
 ### Fase 5: Documentación de Aprovisionamiento (Prompts 2 y 8)
-- [ ] **Paso 5.1:** Crear `PROVISION.md`:
-  - Punto de partida del playbook.
-  - Explicación de tareas e idempotencia (`changed=0`).
-  - Tabla de alcance (lo que se asume del ambiente base).
-  - Tratamiento de datos sensibles.
-  - Sección "Uso de IA" con los tres apartados obligatorios y los `[COMPLETAR]` del estudiante.
+- [x] **Paso 5.1 (Borrador):** Crear `PROVISION.md` con explicación de tareas, tabla de alcance, datos sensibles y estructura de "Uso de IA".
+- [ ] **Paso 5.2 (Completar evidencia):** Pegar en `PROVISION.md` las salidas reales del Codespace y completar los `[COMPLETAR]` de la sección "Uso de IA".
 
 ### Fase 6: Manual de Reconstrucción y Auditoría Final (Prompts 6 y 7)
-- [ ] **Paso 6.1:** Redactar `README.md` completo:
-  - Pasos exactos desde cero (variables, instalación de Ansible, playbooks, arranque en puertos 5000 y 5001, y verificación de aislamiento).
-- [ ] **Paso 6.2:** Auditoría de "compañero ciego":
-  - Revisar si el `README.md` deja alguna duda o paso tácito.
-- [ ] **Paso 6.3:** Limpieza menor de `inspeccionar.sh` y verificación final de que no existan credenciales en Git (`git grep`).
+- [x] **Paso 6.1:** Redactar `README.md` completo desde cero y limpiar `inspeccionar.sh`.
+- [ ] **Paso 6.2:** Prueba real en un Codespace nuevo siguiendo **únicamente** el `README.md` paso a paso, más verificación final con `git grep -n "REGISTRO_CLAVE=" HEAD`.

@@ -1,0 +1,101 @@
+- name: Servidor de produccion - Registro de Visitas
+  hosts: localhost
+  connection: local
+  become: true
+
+  vars:
+    registro_clave_pruebas: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}"
+    registro_clave_prod: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') }}"
+
+  tasks:
+    - name: Mostrar que la clave de produccion se leyo sin mostrarla
+      ansible.builtin.debug:
+        msg: "Clave de produccion cargada, longitud {{ registro_clave_prod | length }}"
+
+    - name: La clave de produccion esta definida y es distinta a la de pruebas
+      ansible.builtin.assert:
+        that:
+          - registro_clave_prod | length > 0
+          - registro_clave_prod != registro_clave_pruebas
+        fail_msg: >
+          Falta REGISTRO_CLAVE_PROD o es igual a REGISTRO_CLAVE.
+          Definela como secreto distinto en Codespaces
+          (Settings > Codespaces > Codespaces secrets) y abre un Codespace nuevo,
+          o en esta terminal: read -s REGISTRO_CLAVE_PROD && export REGISTRO_CLAVE_PROD
+        quiet: true
+
+    - name: Instalar paquetes del sistema necesarios
+      ansible.builtin.package:
+        name:
+          - python3-venv
+          - sqlite3
+        state: present
+
+    - name: Crear grupo registro-prod
+      ansible.builtin.group:
+        name: registro-prod
+        state: present
+
+    - name: Crear usuario registro-prod
+      ansible.builtin.user:
+        name: registro-prod
+        group: registro-prod
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Crear carpeta /opt/registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+        mode: "0750"
+
+    - name: La configuracion del ambiente de produccion
+      ansible.builtin.copy:
+        dest: /opt/registro-prod/registro.env
+        content: |
+          TZ=America/Bogota
+          REGISTRO_DB=/opt/registro-prod/registro.db
+          REGISTRO_CLAVE={{ registro_clave_prod }}
+        owner: registro-prod
+        group: registro-prod
+        mode: "0600"
+      no_log: true
+
+    - name: Copiar archivos de la aplicacion a /opt/registro-prod
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "/opt/registro-prod/{{ item }}"
+        owner: registro-prod
+        group: registro-prod
+        mode: "0644"
+      loop:
+        - app.py
+        - crear_db.py
+        - requirements.txt
+
+    - name: Crear ambiente virtual e instalar dependencias en produccion
+      ansible.builtin.pip:
+        requirements: /opt/registro-prod/requirements.txt
+        virtualenv: /opt/registro-prod/venv
+        virtualenv_command: python3 -m venv
+      become_user: registro-prod
+
+    - name: Inicializar la base de datos de produccion sin datos de prueba
+      ansible.builtin.command:
+        cmd: /opt/registro-prod/venv/bin/python crear_db.py
+        chdir: /opt/registro-prod
+        creates: /opt/registro-prod/registro.db
+      environment:
+        REGISTRO_DB: /opt/registro-prod/registro.db
+      become_user: registro-prod
+
+    - name: Asegurar permisos correctos en la carpeta /opt/registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod
+        owner: registro-prod
+        group: registro-prod
+        recurse: false
+        mode: "0750"
