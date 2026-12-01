@@ -1,3 +1,20 @@
+<<<<<<< HEAD
+## Verificación de idempotencia – clave desde el secreto (taller del 17-nov)
+- 1.ª corrida: changed=__ failed=__
+- 2.ª corrida: changed=__ failed=__
+- Sin la clave (env -u): se detuvo en la tarea "____"
+- cat de registro.env sin sudo: ____
+- Rotación con read -s: changed=__
+## Verificación
+
+### 1ª corrida
+PLAY RECAP
+localhost                  : ok=13   changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+  
+### Prueba negativa sin clave
+PLAY RECAP
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+=======
 # Documentación del Aprovisionamiento (`PROVISION.md`)
 
 **Punto de partida:** El playbook de pruebas `provisionar.yml` parte del trabajo inicial en este repositorio (commit `9de0c55`), completado posteriormente con la instalación de la aplicación, su entorno virtual y la inicialización idempotente de la base de datos (commit `70a6977`). A partir de ese esquema se construyó `produccion.yml` para aislar producción en el mismo servidor.
@@ -114,3 +131,4 @@ localhost                  : ok=13   changed=0    unreachable=0    failed=0    s
 
 * **Qué verifiqué yo en un Codespace nuevo (comandos y salidas):**
   - `[COMPLETAR: resume qué comandos corriste tú mismo en el Codespace nuevo (instalación de Ansible, doble corrida de provisionar.yml y produccion.yml, pruebas de permisos y arranque de las dos apps en los puertos 5000 y 5001) y qué viste]`
+>>>>>>> d46ce6c1bcbb2e29cc6294a94fe63a490576298b

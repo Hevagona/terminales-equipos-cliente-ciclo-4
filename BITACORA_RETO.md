@@ -40,3 +40,6 @@
 6.
  
 **Una línea de mi provisionar.sh escrita como paso, y cómo se diría como estado:**
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=9    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0  
