@@ -2,6 +2,7 @@
 import os
 import sqlite3
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from flask import Flask, redirect, render_template_string, request
 
@@ -76,7 +77,7 @@ def inicio():
 @app.route("/registrar", methods=["POST"])
 def registrar():
     nombre = request.form["nombre"]
-    momento = datetime.now().strftime("%Y-%m-%d %H:%M")
+    momento = datetime.now(ZoneInfo("America/Bogota")).strftime("%Y-%m-%d %H:%M")
     con = conectar()
     con.execute(
         "INSERT INTO visitas (nombre, momento) VALUES (?, ?)", (nombre, momento)
