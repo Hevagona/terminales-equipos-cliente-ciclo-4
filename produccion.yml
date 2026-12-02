@@ -81,7 +81,6 @@
         requirements: /opt/registro-prod/requirements.txt
         virtualenv: /opt/registro-prod/venv
         virtualenv_command: python3 -m venv
-      become_user: registro-prod
 
     - name: Inicializar la base de datos de produccion sin datos de prueba
       ansible.builtin.command:
@@ -90,7 +89,21 @@
         creates: /opt/registro-prod/registro.db
       environment:
         REGISTRO_DB: /opt/registro-prod/registro.db
-      become_user: registro-prod
+
+    - name: Asegurar dueño registro-prod en todo /opt/registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+        recurse: true
+
+    - name: Asegurar permisos de la base de datos de produccion
+      ansible.builtin.file:
+        path: /opt/registro-prod/registro.db
+        owner: registro-prod
+        group: registro-prod
+        mode: "0600"
 
     - name: Asegurar permisos correctos en la carpeta /opt/registro-prod
       ansible.builtin.file:

@@ -90,7 +90,7 @@ Ejecutas los comandos de prueba indicados
 
 ### Fase 2: Completar Ambiente de Pruebas (Prompt 2 - Parte 2)
 - [x] **Paso 2.1:** Extender `provisionar.yml` para copiar la app, crear `venv`, instalar dependencias, inicializar BD e insertar visita inicial idempotente.
-- [ ] **Paso 2.2:** Probar `provisionar.yml` en un Codespace nuevo y guardar el `PLAY RECAP` (`changed=0`) para `PROVISION.md`.
+- [x] **Paso 2.2:** Probar `provisionar.yml` en un Codespace nuevo y guardar el `PLAY RECAP` (`changed=0`) para `PROVISION.md`.
 
 ### Fase 3: Ambiente de Producción Segmentado (Prompt 3)
 - [x] **Paso 3.1:** Crear `produccion.yml` con usuario `registro-prod`, carpeta `/opt/registro-prod` (`0750`), `registro.env` (`0600`, `no_log`), `REGISTRO_CLAVE_PROD` distinta a `REGISTRO_CLAVE` y sin datos de prueba.
