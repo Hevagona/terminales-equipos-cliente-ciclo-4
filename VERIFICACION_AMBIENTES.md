@@ -115,3 +115,17 @@ Para una tienda pequeña (por ejemplo, un negocio local con pocos registros diar
 * **Por qué no la Opción 1 como solución definitiva:** depende de que todos los permisos del sistema operativo estén perfectos siempre; un descuido con `sudo` o un archivo mal configurado puede romper la separación.
 * **Por qué no la Opción 3 todavía:** es la mejor opción cuando aumentan las ventas, hay más datos sensibles o exigencias normativas estrictas, momento en el cual se puede migrar desde Docker sin rehacer todo.
 * **Configuración mínima recomendada:** un contenedor para la web/tienda, un contenedor para la base de datos sin exponer su puerto a internet, y respaldo automático diario fuera del servidor.
+
+### Equivalencia entre pruebas y producción
+- Python: 3.12.3 en ambos
+- pip freeze: IGUALES (Flask==3.1.3, etc.)
+- Esquema: IGUALES
+- Zona horaria del sistema: Etc/UTC en ambos
+
+### Diferencia no prevista
+La app usa datetime.now() sin zona horaria (app.py línea 79), por lo que
+guarda la hora del sistema, que es UTC, no la de Colombia.
+Los dos ambientes tienen el mismo problema, así que una prueba en pruebas
+sí dice algo sobre producción, pero en los dos está mal para el usuario.
+Decisión: CORREGIR en app.py usando ZoneInfo("America/Bogota"),
+para que no dependa de la zona horaria del servidor.
