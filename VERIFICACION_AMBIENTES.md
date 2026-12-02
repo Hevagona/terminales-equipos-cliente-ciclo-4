@@ -31,8 +31,10 @@ sudo sqlite3 /opt/registro-prod/registro.db "SELECT COUNT(*) FROM visitas;"
 
 **Salida real obtenida en el Codespace:**
 ```text
-[COMPLETAR: pega aquí la salida exacta de los comandos anteriores desde el Codespace.
-Debe verse: NO: acceso denegado, dos errores unable to open database file, y el conteo final en 3]
+NO: acceso denegado
+Error: unable to open database "/opt/registro-prod/registro.db": unable to open database file
+Error: unable to open database "/opt/registro-prod/registro.db": unable to open database file
+3
 ```
 
 **Conclusión de seguridad:** La segmentación por usuarios del sistema y permisos (`0750` / `0600`) bloqueó tanto la lectura del secreto como cualquier consulta o borrado de datos en producción desde el usuario de pruebas.
@@ -50,10 +52,10 @@ El **Factor X (Paridad desarrollo/producción)** propone que los ambientes de pr
 
 ```bash
 echo "== 1. Dependencias Python (pip freeze) =="
-diff <(sudo -u registro /opt/registro/venv/bin/pip freeze) <(sudo -u registro-prod /opt/registro-prod/venv/bin/pip freeze) && echo "IGUALES"
+diff <(sudo /opt/registro/venv/bin/pip freeze) <(sudo /opt/registro-prod/venv/bin/pip freeze) && echo "IGUALES"
 
 echo "== 2. Versión de Python =="
-diff <(/opt/registro/venv/bin/python --version) <(/opt/registro-prod/venv/bin/python --version) && echo "IGUALES"
+diff <(sudo /opt/registro/venv/bin/python --version) <(sudo /opt/registro-prod/venv/bin/python --version) && echo "IGUALES"
 
 echo "== 3. Esquema de la base de datos =="
 diff <(sudo sqlite3 /opt/registro/registro.db ".schema") <(sudo sqlite3 /opt/registro-prod/registro.db ".schema") && echo "IGUALES"
@@ -64,7 +66,17 @@ diff <(sudo grep '^TZ=' /opt/registro/registro.env) <(sudo grep '^TZ=' /opt/regi
 
 **Salida real obtenida en el Codespace:**
 ```text
-[COMPLETAR: pega aquí la salida exacta de los 4 comandos anteriores]
+== 1. Dependencias Python (pip freeze) ==
+IGUALES
+== 2. Versión de Python ==
+1c1
+< Python 3.12.3
+---
+> Python 3.14.2
+== 3. Esquema de la base de datos ==
+IGUALES
+== 4. Zona horaria ==
+IGUALES
 ```
 
 ---
@@ -74,11 +86,11 @@ diff <(sudo grep '^TZ=' /opt/registro/registro.env) <(sudo grep '^TZ=' /opt/regi
 *(Si al correr los comandos de equivalencia —o al comparar cómo operan pruebas y producción— encontraste alguna diferencia no prevista, documéntala aquí. Por ejemplo: diferencias en el modo de arranque `python app.py` con `debug=True` en puerto 5000 frente a `flask run --port 5001` sin `debug=True` en producción, o la cantidad/contenido de registros iniciales o alguna salida distinta de `diff`).*
 
 * **Diferencia observada:**
-  `[COMPLETAR: describe exactamente qué salió distinto]`
+  Al comparar la versión de Python entre los dos entornos virtuales, el ambiente de pruebas (`/opt/registro/venv`) quedó con `Python 3.12.3` (el Python del sistema en `/usr/bin/python3`) mientras que producción (`/opt/registro-prod/venv`) quedó con `Python 3.14.2` (el Python del Codespace encontrado primero en el `PATH` al crear el `venv` como `root`).
 * **¿Afecta la validez de las pruebas frente a producción?:**
-  `[COMPLETAR: analiza si una prueba que pasa en pruebas deja o no de ser confiable para producción por esta diferencia]`
+  Sí debilita el Factor X (paridad pruebas/producción): aunque la aplicación actual usa funciones básicas compatibles con ambas versiones, un cambio entre Python 3.12 y 3.14 en sintaxis, advertencias o comportamiento de librerías podría pasar en pruebas (`3.12.3`) y fallar en producción (`3.14.2`).
 * **Decisión (corregirla o aceptarla) y por qué:**
-  `[COMPLETAR: indica tu decisión y la justificación]`
+  **Corregirla.** Se fijó explícitamente `virtualenv_command: /usr/bin/python3 -m venv` tanto en `provisionar.yml` como en `produccion.yml` (y se alineó `provisionar.yml` sin `become_user: registro` para evitar bloqueos de `sudo` en Codespaces nuevos), de modo que ambos entornos virtuales usen exactamente la misma versión de Python del sistema (`3.12.3`) y el aprovisionamiento sea reproducible desde cero.
 
 ---
 
@@ -93,4 +105,13 @@ Para una tienda pequeña (por ejemplo, un negocio local con pocos registros diar
 | **3. Servidores o máquinas virtuales separados** (uno para pruebas, uno para producción) | **Doble o mayor** (pagar dos instancias/VPS más copias de respaldo independientes) | Aislamiento total de recursos (CPU, disco, red, fallos del sistema operativo). | Mayor costo mensual y mayor esfuerzo de administración para un negocio pequeño. |
 
 **Mi decisión para la tienda pequeña:**
-`[COMPLETAR: escribe aquí qué nivel de aislamiento recomiendas para la tienda pequeña (por ejemplo, empezar con un solo servidor segmentado por usuarios y respaldos periódicos, o separar máquinas si crece el negocio) y por qué ese equilibrio entre costo y riesgo es razonable]`
+**Opción 2: contenedores Docker en el mismo servidor.** Es el mejor equilibrio entre costo y riesgo para una tienda pequeña:
+
+* **Por qué la Opción 2:**
+  * **Aislamiento real:** si falla o se compromete la aplicación web, no comparte el mismo proceso ni entorno que la base de datos o el ambiente de pruebas.
+  * **Costo contenido:** se mantiene un solo servidor/VPS (similar en infraestructura a la Opción 1), sin pagar dos o tres máquinas desde el inicio.
+  * **Respaldo y migración más fáciles:** permite respaldar volúmenes/datos, volver a una versión anterior y migrar los contenedores a servidores separados si la tienda crece.
+  * **Menor mantenimiento que la Opción 3:** evita administrar, actualizar y monitorear múltiples servidores cuando el negocio apenas empieza.
+* **Por qué no la Opción 1 como solución definitiva:** depende de que todos los permisos del sistema operativo estén perfectos siempre; un descuido con `sudo` o un archivo mal configurado puede romper la separación.
+* **Por qué no la Opción 3 todavía:** es la mejor opción cuando aumentan las ventas, hay más datos sensibles o exigencias normativas estrictas, momento en el cual se puede migrar desde Docker sin rehacer todo.
+* **Configuración mínima recomendada:** un contenedor para la web/tienda, un contenedor para la base de datos sin exponer su puerto a internet, y respaldo automático diario fuera del servidor.

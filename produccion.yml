@@ -80,7 +80,7 @@
       ansible.builtin.pip:
         requirements: /opt/registro-prod/requirements.txt
         virtualenv: /opt/registro-prod/venv
-        virtualenv_command: python3 -m venv
+        virtualenv_command: /usr/bin/python3 -m venv
 
     - name: Inicializar la base de datos de produccion sin datos de prueba
       ansible.builtin.command:

@@ -77,8 +77,7 @@
       ansible.builtin.pip:
         requirements: /opt/registro/requirements.txt
         virtualenv: /opt/registro/venv
-        virtualenv_command: python3 -m venv
-      become_user: registro
+        virtualenv_command: /usr/bin/python3 -m venv
 
     - name: Inicializar la base de datos
       ansible.builtin.command:
@@ -87,7 +86,6 @@
         creates: /opt/registro/registro.db
       environment:
         REGISTRO_DB: /opt/registro/registro.db
-      become_user: registro
 
     - name: Contar visitas en la base de datos
       ansible.builtin.command:
@@ -101,7 +99,21 @@
           sqlite3 /opt/registro/registro.db
           "INSERT INTO visitas (nombre, momento) VALUES ('Visita de verificacion', datetime('now', 'localtime'));"
       when: conteo_visitas.stdout == "0"
-      become_user: registro
+
+    - name: Asegurar dueño registro en todo /opt/registro
+      ansible.builtin.file:
+        path: /opt/registro
+        state: directory
+        owner: registro
+        group: registro
+        recurse: true
+
+    - name: Asegurar permisos de la base de datos de pruebas
+      ansible.builtin.file:
+        path: /opt/registro/registro.db
+        owner: registro
+        group: registro
+        mode: "0600"
 
     - name: Asegurar permisos correctos en toda la carpeta /opt/registro
       ansible.builtin.file:
