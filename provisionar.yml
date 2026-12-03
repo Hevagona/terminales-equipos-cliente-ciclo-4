@@ -7,10 +7,6 @@
     registro_clave: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}"
 
   tasks:
-    - name: Mostrar que la clave se leyó sin mostrarla
-      ansible.builtin.debug:
-        msg: "Clave cargada, longitud {{ registro_clave | length }}"
-
     - name: La clave del servidor de pruebas está en el entorno
       ansible.builtin.assert:
         that:

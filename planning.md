@@ -72,13 +72,14 @@ Ejecutas los comandos de prueba indicados
 | Componente | Estado | Detalle |
 | :--- | :---: | :--- |
 | `requirements-infra.txt` | **Listo** | Fija `ansible-core==2.17.6`. |
-| `provisionar.yml` (Pruebas) | **Listo (por probar)** | Completo e idempotente; falta correr y pegar evidencia del Codespace. |
-| `produccion.yml` (Producción) | **Listo (por probar)** | Creado con aislamiento (`registro-prod`, `/opt/registro-prod` en `0750`, `0600`, `REGISTRO_CLAVE_PROD` distinta, sin datos de prueba); falta correr y pegar evidencia. |
+| `provisionar.yml` (Pruebas) | **Listo (probado)** | Actualizado con `/usr/bin/python3 -m venv` y sin `become_user`; evidencias en `PROVISION.md`. |
+| `produccion.yml` (Producción) | **Listo (probado)** | Probado en Codespace (`changed=0` y validación de claves distintas); evidencia en `PROVISION.md`. |
 | `inspeccionar.sh` | **Listo** | Enmascara `REGISTRO_CLAVE` y se limpió el encabezado duplicado. |
-| `README.md` | **Listo (por auditar)** | Guía completa desde cero para pruebas (puerto 5000) y producción (puerto 5001). |
-| `PROVISION.md` | **Plantilla lista** | Redactado con alcance, explicación y seguridad; faltan los `[COMPLETAR]` con evidencia real del Codespace. |
-| `VERIFICACION_AMBIENTES.md` | **Plantilla lista** | Redactado con comandos y análisis; faltan los `[COMPLETAR]` con salidas reales y decisiones de la estudiante. |
-| Repositorio sin secretos | **Listo** | Verificado; sin claves reales en el código actual (falta pegar verificación `git grep` del Codespace). |
+| `app.py` | **Listo** | Usa `ZoneInfo("America/Bogota")` para registrar la hora local de Colombia (`a8cce48`). |
+| `README.md` | **Listo (en prueba final)** | Guía completa desde cero para pruebas (`5000`) y producción (`5001`); pendiente verificar puertos y corrida limpia en Codespace nuevo. |
+| `PROVISION.md` | **En curso (casi listo)** | Secciones 1–3 listas; faltan salida de `git grep` en sección 4 y los 2 `[COMPLETAR]` de Uso de IA (sección 5). |
+| `VERIFICACION_AMBIENTES.md` | **Listo** | Pruebas de acceso cruzado, equivalencia (Factor X), correcciones (Python y `ZoneInfo`) y decisión Opción 2 (Docker) completas. |
+| Repositorio sin secretos | **Verificado (falta pegar evidencia)** | Sin claves reales en `HEAD` ni en el historial (`5d90af2..a8cce48`); falta pegar salida de `git grep` en `PROVISION.md`. |
 
 ---
 
@@ -94,11 +95,11 @@ Ejecutas los comandos de prueba indicados
 
 ### Fase 3: Ambiente de Producción Segmentado (Prompt 3)
 - [x] **Paso 3.1:** Crear `produccion.yml` con usuario `registro-prod`, carpeta `/opt/registro-prod` (`0750`), `registro.env` (`0600`, `no_log`), `REGISTRO_CLAVE_PROD` distinta a `REGISTRO_CLAVE` y sin datos de prueba.
-- [ ] **Paso 3.2:** Probar `produccion.yml` en el Codespace (`changed=0` y validación de claves iguales) y pegar el `PLAY RECAP` en `PROVISION.md`.
+- [x] **Paso 3.2:** Probar `produccion.yml` en el Codespace (`changed=0` y validación de claves iguales) y pegar el `PLAY RECAP` en `PROVISION.md`.
 
 ### Fase 4: Pruebas de Seguridad y Factor X (Prompts 4 y 5)
 - [x] **Paso 4.1 (Preparación):** Crear plantilla de `VERIFICACION_AMBIENTES.md` con comandos de intento controlado de acceso y equivalencia.
-- [ ] **Paso 4.2 (Ejecución en Codespace):** Correr el intento controlado de acceso y los comandos `diff` de equivalencia en el Codespace, pegar las salidas reales en `VERIFICACION_AMBIENTES.md` y redactar las decisiones en los espacios `[COMPLETAR]`.
+- [x] **Paso 4.2 (Ejecución en Codespace):** Correr el intento controlado de acceso y los comandos `diff` de equivalencia en el Codespace, pegar las salidas reales en `VERIFICACION_AMBIENTES.md` y redactar las decisiones en los espacios `[COMPLETAR]`.
 
 ### Fase 5: Documentación de Aprovisionamiento (Prompts 2 y 8)
 - [x] **Paso 5.1 (Borrador):** Crear `PROVISION.md` con explicación de tareas, tabla de alcance, datos sensibles y estructura de "Uso de IA".

@@ -82,12 +82,12 @@ Cada aplicación corre con su propio usuario del sistema y cargando únicamente 
 
 * **Terminal 1 — Ambiente de pruebas (puerto `5000`):**
   ```bash
-  sudo -u registro bash -c 'set -a; . /opt/registro/registro.env; set +a; cd /opt/registro; exec venv/bin/python app.py'
+  sudo runuser -u registro -- bash -c 'set -a; . /opt/registro/registro.env; set +a; cd /opt/registro; exec venv/bin/python app.py'
   ```
 
 * **Terminal 2 — Ambiente de producción (puerto `5001`):**
   ```bash
-  sudo -u registro-prod bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/flask --app app run --host 127.0.0.1 --port 5001'
+  sudo runuser -u registro-prod -- bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/flask --app app run --host 127.0.0.1 --port 5001'
   ```
 
 En la pestaña **PORTS** de Codespaces podrás abrir ambos puertos en el navegador (`Open in Browser`) y confirmar que son independientes y guardan la hora local de Colombia (`America/Bogota`).
@@ -102,9 +102,9 @@ cat /opt/registro/registro.env
 cat /opt/registro-prod/registro.env
 
 # 2) El usuario de pruebas (registro) NO puede leer la clave ni tocar la base de datos de producción
-sudo -u registro test -r /opt/registro-prod/registro.env && echo "SÍ: pruebas puede leer la clave de producción" || echo "NO: acceso denegado"
-sudo -u registro sqlite3 /opt/registro-prod/registro.db "SELECT nombre FROM visitas;"
-sudo -u registro sqlite3 /opt/registro-prod/registro.db "DELETE FROM visitas;"
+sudo runuser -u registro -- test -r /opt/registro-prod/registro.env && echo "SÍ: pruebas puede leer la clave de producción" || echo "NO: acceso denegado"
+sudo runuser -u registro -- sqlite3 /opt/registro-prod/registro.db "SELECT nombre FROM visitas;"
+sudo runuser -u registro -- sqlite3 /opt/registro-prod/registro.db "DELETE FROM visitas;"
 
 # 3) Inspeccionar el servidor de pruebas sin exponer la clave
 sudo bash inspeccionar.sh

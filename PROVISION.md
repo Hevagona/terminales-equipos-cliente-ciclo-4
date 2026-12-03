@@ -56,17 +56,23 @@ localhost                  : ok=2    changed=0    unreachable=0    failed=1    s
 
 **1.ª corrida (`ansible-playbook produccion.yml`):**
 ```text
-[COMPLETAR: pega aquí el PLAY RECAP real de la 1.ª corrida en el Codespace]
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=14   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 ```
 
 **2.ª corrida (`ansible-playbook produccion.yml`):**
 ```text
-[COMPLETAR: pega aquí el PLAY RECAP real de la 2.ª corrida en el Codespace — debe mostrar changed=0 y failed=0]
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=14   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 ```
 
 **Prueba negativa con clave igual (`REGISTRO_CLAVE_PROD="$REGISTRO_CLAVE" ansible-playbook produccion.yml`):**
 ```text
-[COMPLETAR: pega aquí el mensaje de detención del assert en el Codespace]
+TASK [La clave de produccion esta definida y es distinta a la de pruebas] **********************************************
+fatal: [localhost]: FAILED! => {"assertion": "registro_clave_prod != registro_clave_pruebas", "changed": false, "evaluated_to": false, "msg": "Falta REGISTRO_CLAVE_PROD o es igual a REGISTRO_CLAVE. Definela como secreto distinto en Codespaces (Settings > Codespaces > Codespaces secrets) y abre un Codespace nuevo, o en esta terminal: read -s REGISTRO_CLAVE_PROD && export REGISTRO_CLAVE_PROD\n"}
+
+PLAY RECAP *************************************************************************************************************
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
 ```
 
 ---
