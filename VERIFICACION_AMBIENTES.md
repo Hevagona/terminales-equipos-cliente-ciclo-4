@@ -14,7 +14,6 @@ Si por rapidez se hubiera copiado la app de pruebas en otra carpeta manteniendo 
 
 *(Opcional: si probaste el escenario "con prisa" usando `produccion_con_prisa.yml`, pega aquí lo que ocurrió).*
 ```text
-[COMPLETAR (opcional): resultado si probaste antes de segmentar]
 ```
 
 ### Después de segmentar (evidencia real en el Codespace)
