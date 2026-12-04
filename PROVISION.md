@@ -11,8 +11,9 @@ A diferencia de un script paso a paso (`bash`), Ansible describe el **estado fin
 * **Lectura y validación del secreto (`lookup` y `assert`):**
   - `lookup('ansible.builtin.env', 'REGISTRO_CLAVE')` (y `REGISTRO_CLAVE_PROD` en producción) lee la clave directamente desde la memoria del entorno, sin escribirla en el repositorio.
   - `ansible.builtin.assert` detiene la ejecución de inmediato si la clave está vacía (y en `produccion.yml`, también si la clave de producción es igual a la de pruebas).
-* **Paquetes del sistema (`ansible.builtin.package`):**
+* **Paquetes del sistema (`ansible.builtin.apt`):**
   - Asegura que `python3-venv` y `sqlite3` estén presentes (`state: present`).
+  - Usa `update_cache: true` para actualizar la caché de paquetes antes de instalar las dependencias del sistema.
 * **Usuarios y grupos de servicio (`group` y `user`):**
   - Crea `registro` (pruebas) y `registro-prod` (producción) como usuarios de sistema (`system: true`), sin carpeta personal (`create_home: false`) y sin consola interactiva (`shell: /usr/sbin/nologin`). Así cada app solo tiene permisos sobre lo suyo.
 * **Carpetas aisladas (`file` con `mode: "0750"`):**
@@ -34,40 +35,29 @@ A diferencia de un script paso a paso (`bash`), Ansible describe el **estado fin
 
 ### Ambiente de pruebas (`provisionar.yml`)
 
-**1.ª corrida (`ansible-playbook provisionar.yml`):**
-```text
-PLAY RECAP
-localhost                  : ok=13   changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
-```
+**Codespace nuevo — primera corrida:**
+`ok=15 changed=5 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0`
 
-**2.ª corrida (`ansible-playbook provisionar.yml`):**
-```text
-PLAY RECAP *************************************************************************************************************
-localhost                  : ok=13   changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
-```
-
-**Prueba negativa sin clave (`env -u REGISTRO_CLAVE ansible-playbook provisionar.yml`):**
-```text
-PLAY RECAP
-localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
-```
+**Codespace nuevo — segunda corrida:**
+`ok=14 changed=0 unreachable=0 failed=0 skipped=1 rescued=0 ignored=0`
 
 ### Ambiente de producción (`produccion.yml`)
 
-**1.ª corrida (`ansible-playbook produccion.yml`):**
-```text
-[COMPLETAR: pega aquí el PLAY RECAP real de la 1.ª corrida en el Codespace]
-```
+**Codespace nuevo — primera corrida:**
+`ok=13 changed=9 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0`
 
-**2.ª corrida (`ansible-playbook produccion.yml`):**
-```text
-[COMPLETAR: pega aquí el PLAY RECAP real de la 2.ª corrida en el Codespace — debe mostrar changed=0 y failed=0]
-```
+**Codespace nuevo — segunda corrida:**
+`ok=13 changed=0 unreachable=0 failed=0 skipped=0 rescued=0 ignored=0`
 
-**Prueba negativa con clave igual (`REGISTRO_CLAVE_PROD="$REGISTRO_CLAVE" ansible-playbook produccion.yml`):**
-```text
-[COMPLETAR: pega aquí el mensaje de detención del assert en el Codespace]
-```
+Las segundas ejecuciones de ambos playbooks terminaron con `changed=0`, lo que demuestra su idempotencia.
+
+### Pruebas negativas documentadas anteriormente
+
+**Prueba sin clave (`REGISTRO_CLAVE`):** `ok=2 changed=0 failed=1`. El playbook detuvo la ejecución al faltar la clave.
+
+**Producción con claves iguales:** `ok=2 changed=0 failed=1`. La validación rechazó el uso de la misma clave para pruebas y producción.
+
+Estas dos pruebas negativas corresponden a evidencias anteriores del proyecto y no se presentan como pruebas repetidas en el Codespace nuevo.
 
 ---
 
@@ -86,18 +76,18 @@ localhost                  : ok=2    changed=0    unreachable=0    failed=1    s
 
 ## 4. Tratamiento de datos sensibles
 
-1. **Cero secretos en el repositorio:** Ninguna clave real se guarda en el código, playbooks ni archivos de ejemplo. Las claves viven únicamente en variables de entorno (`REGISTRO_CLAVE` y `REGISTRO_CLAVE_PROD`).
+1. **Cero secretos en el repositorio:** En los archivos y commits inspeccionados no se encontraron claves reales. Las claves se suministran mediante variables de entorno o Codespaces Secrets y se escriben en los archivos de entorno durante el aprovisionamiento, protegidos con permisos `0600`.
 2. **Protección en tiempo de ejecución:**
    - Ansible oculta la salida de la tarea que crea `registro.env` mediante `no_log: true`.
    - El archivo `registro.env` tiene permisos `0600` y su carpeta `0750`, por lo que ningún otro usuario sin privilegios puede leerlo (`Permission denied`).
 3. **Inspección segura:** El script `inspeccionar.sh` enmascara el valor de la variable con `sed`, imprimiendo `REGISTRO_CLAVE=[ENMASCARADO]` en lugar del secreto real.
 4. **Auditoría del historial de Git (`git grep`):**
-   - Comando ejecutado en el Codespace: `git grep -n "REGISTRO_CLAVE=" HEAD`
-   - Salida obtenida:
+   - Comando utilizado para buscar referencias en el repositorio: `git grep -n -I -E "REGISTRO_CLAVE(_PROD)?=" HEAD -- .`, con los valores ocultos al revisar los resultados.
+   - Resumen de los resultados (no es una transcripción literal de la terminal):
      ```text
-     [COMPLETAR: pega aquí la salida real de git grep -n "REGISTRO_CLAVE=" HEAD]
+     La búsqueda encontró referencias a las variables de entorno y ejemplos de configuración. Los valores de las claves no se muestran.
      ```
-   - Estado del historial anterior: `[COMPLETAR: indica si hubo alguna clave vieja en commits anteriores y si se rotó por una nueva, o si nunca se subió ninguna clave real]`.
+   - Estado del historial anterior: `Se inspeccionaron archivos de los commits 9ab9daa, d46ce6c y 2ed93f9. En los contenidos revisados no se encontraron claves reales, sino referencias y ejemplos. Esta revisión no constituye una auditoría exhaustiva de todos los objetos del historial.`.
 
 ---
 
@@ -112,7 +102,13 @@ localhost                  : ok=2    changed=0    unreachable=0    failed=1    s
   - `README.md`, `PROVISION.md` y `VERIFICACION_AMBIENTES.md`: redactar la guía de reconstrucción desde cero y las plantillas de documentación técnica para completar con las salidas reales del Codespace.
 
 * **Qué cambié o rechacé de lo que propuso:**
-  - `[COMPLETAR: escribe aquí qué revisaste, ajustaste o rechazaste de las propuestas de la IA — por ejemplo, decisiones sobre el arranque en el puerto 5001, ajustes en el README o correcciones tras probar]`
+  - `Revisé los comandos de arranque de las dos aplicaciones. Ajusté el comando de producción para cargar correctamente su archivo de entorno y ejecutar Flask en el puerto 5001. También corregí el README después de probar el comando. Revisé y actualicé la documentación de equivalencia de ambientes con los resultados reales.`
 
 * **Qué verifiqué yo en un Codespace nuevo (comandos y salidas):**
-  - `[COMPLETAR: resume qué comandos corriste tú mismo en el Codespace nuevo (instalación de Ansible, doble corrida de provisionar.yml y produccion.yml, pruebas de permisos y arranque de las dos apps en los puertos 5000 y 5001) y qué viste]`
+  - Reconstruí y probé el proyecto en un Codespace nuevo con Ubuntu 24.04.5 LTS y `ansible-core 2.17.6`.
+  - Ejecuté `provisionar.yml` dos veces: primera corrida `ok=15 changed=5 failed=0`; segunda corrida `ok=14 changed=0 failed=0`.
+  - Ejecuté `produccion.yml` dos veces: primera corrida `ok=13 changed=9 failed=0`; segunda corrida `ok=13 changed=0 failed=0`.
+  - Comprobé los permisos de los archivos `registro.env` (`0600`) y de sus directorios (`0750`), así como la separación de usuarios y el rechazo de acceso de `registro` a los archivos de producción.
+  - Inicié las dos aplicaciones y comprobé que respondieran correctamente: pruebas en el puerto `5000` y producción en el puerto `5001`, ambas con respuesta HTTP `200`.
+  - Durante una prueba manual del formulario se registró una visita en la base de producción. La base había iniciado con cero registros; esa visita fue producto de la prueba manual y no de una tarea de carga de datos ficticios del playbook.
+  - Las pruebas negativas de ausencia de clave y de claves iguales se documentaron por separado en la sección 2, porque corresponden a evidencias anteriores y no se repitieron en el Codespace nuevo.

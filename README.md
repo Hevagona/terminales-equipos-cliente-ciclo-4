@@ -87,7 +87,7 @@ Cada aplicación corre con su propio usuario del sistema y cargando únicamente 
 
 * **Terminal 2 — Ambiente de producción (puerto `5001`):**
   ```bash
-  sudo -u registro-prod bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/flask --app app run --host 127.0.0.1 --port 5001'
+  sudo -n -u root runuser -u registro-prod -- bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/flask --app app run --host 0.0.0.0 --port 5001'
   ```
 
 En la pestaña **PORTS** de Codespaces podrás abrir ambos puertos en el navegador (`Open in Browser`) y confirmar que son independientes y guardan la hora local de Colombia (`America/Bogota`).

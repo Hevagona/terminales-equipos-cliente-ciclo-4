@@ -4,6 +4,7 @@
   become: true
 
   vars:
+    ansible_python_interpreter: /usr/bin/python3.12
     registro_clave: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}"
 
   tasks:
@@ -22,7 +23,8 @@
         quiet: true
 
     - name: Instalar paquetes del sistema necesarios
-      ansible.builtin.package:
+      ansible.builtin.apt:
+        update_cache: true
         name:
           - python3-venv
           - sqlite3

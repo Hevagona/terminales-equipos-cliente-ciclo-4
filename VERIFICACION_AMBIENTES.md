@@ -115,17 +115,16 @@ Para una tienda pequeña (por ejemplo, un negocio local con pocos registros diar
 * **Por qué no la Opción 1 como solución definitiva:** depende de que todos los permisos del sistema operativo estén perfectos siempre; un descuido con `sudo` o un archivo mal configurado puede romper la separación.
 * **Por qué no la Opción 3 todavía:** es la mejor opción cuando aumentan las ventas, hay más datos sensibles o exigencias normativas estrictas, momento en el cual se puede migrar desde Docker sin rehacer todo.
 * **Configuración mínima recomendada:** un contenedor para la web/tienda, un contenedor para la base de datos sin exponer su puerto a internet, y respaldo automático diario fuera del servidor.
+### Verificación final después de las correcciones
 
-### Equivalencia entre pruebas y producción
-- Python: 3.12.3 en ambos
-- pip freeze: IGUALES (Flask==3.1.3, etc.)
-- Esquema: IGUALES
-- Zona horaria del sistema: Etc/UTC en ambos
+Se repitió la comprobación de equivalencia después de corregir las diferencias detectadas.
 
-### Diferencia no prevista
-La app usa datetime.now() sin zona horaria (app.py línea 79), por lo que
-guarda la hora del sistema, que es UTC, no la de Colombia.
-Los dos ambientes tienen el mismo problema, así que una prueba en pruebas
-sí dice algo sobre producción, pero en los dos está mal para el usuario.
-Decisión: CORREGIR en app.py usando ZoneInfo("America/Bogota"),
-para que no dependa de la zona horaria del servidor.
+**Resultados comprobados en el Codespace:**
+
+- **Python:** 3.12.3 en pruebas y 3.12.3 en producción.
+- **Dependencias (`pip freeze`):** iguales, según la comparación documentada.
+- **Esquema de las bases de datos:** iguales, según la comparación documentada.
+- **Zona horaria configurada:** `TZ=America/Bogota` en ambos archivos de entorno.
+- **Registro de fecha y hora:** los archivos `app.py` del repositorio, de pruebas y de producción utilizan `datetime.now(ZoneInfo("America/Bogota"))`.
+
+**Conclusión:** se corrigió la diferencia de versiones de Python y se ajustó el registro de visitas para utilizar la hora de Colombia, independientemente de la zona horaria del servidor. Las dos aplicaciones instaladas contienen esta corrección.
