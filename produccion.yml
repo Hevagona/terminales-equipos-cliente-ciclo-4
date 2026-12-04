@@ -9,10 +9,6 @@
     registro_clave_prod: "{{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') }}"
 
   tasks:
-    - name: Mostrar que la clave de produccion se leyo sin mostrarla
-      ansible.builtin.debug:
-        msg: "Clave de produccion cargada, longitud {{ registro_clave_prod | length }}"
-
     - name: La clave de produccion esta definida y es distinta a la de pruebas
       ansible.builtin.assert:
         that:

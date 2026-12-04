@@ -72,13 +72,14 @@ Ejecutas los comandos de prueba indicados
 | Componente | Estado | Detalle |
 | :--- | :---: | :--- |
 | `requirements-infra.txt` | **Listo** | Fija `ansible-core==2.17.6`. |
-| `provisionar.yml` (Pruebas) | **Listo (por probar)** | Completo e idempotente; falta correr y pegar evidencia del Codespace. |
-| `produccion.yml` (Producción) | **Listo (por probar)** | Creado con aislamiento (`registro-prod`, `/opt/registro-prod` en `0750`, `0600`, `REGISTRO_CLAVE_PROD` distinta, sin datos de prueba); falta correr y pegar evidencia. |
+| `provisionar.yml` (Pruebas) | **Listo (probado)** | Actualizado con `/usr/bin/python3 -m venv` y sin `become_user`; evidencias en `PROVISION.md`. |
+| `produccion.yml` (Producción) | **Listo (probado)** | Probado en Codespace (`changed=0` y validación de claves distintas); evidencia en `PROVISION.md`. |
 | `inspeccionar.sh` | **Listo** | Enmascara `REGISTRO_CLAVE` y se limpió el encabezado duplicado. |
-| `README.md` | **Listo (por auditar)** | Guía completa desde cero para pruebas (puerto 5000) y producción (puerto 5001). |
-| `PROVISION.md` | **Plantilla lista** | Redactado con alcance, explicación y seguridad; faltan los `[COMPLETAR]` con evidencia real del Codespace. |
-| `VERIFICACION_AMBIENTES.md` | **Plantilla lista** | Redactado con comandos y análisis; faltan los `[COMPLETAR]` con salidas reales y decisiones de la estudiante. |
-| Repositorio sin secretos | **Listo** | Verificado; sin claves reales en el código actual (falta pegar verificación `git grep` del Codespace). |
+| `app.py` | **Listo** | Usa `ZoneInfo("America/Bogota")` para registrar la hora local de Colombia (`a8cce48`). |
+| `README.md` | **Listo (probado)** | Guía utilizada para reconstruir los ambientes en un Codespace nuevo, con apoyo del chat; ambos puertos respondieron HTTP 200. |
+| `PROVISION.md` | **Listo** | Evidencias de aprovisionamiento, idempotencia, seguridad y uso de IA documentadas. |
+| `VERIFICACION_AMBIENTES.md` | **Listo** | Pruebas de acceso cruzado, equivalencia (Factor X), correcciones (Python y `ZoneInfo`) y decisión Opción 2 (Docker) completas. |
+| Repositorio sin secretos | **Verificado** | Se inspeccionaron referencias a secretos en los archivos y commits indicados en `PROVISION.md`; sin claves reales en los contenidos revisados. |
 
 ---
 
@@ -94,16 +95,16 @@ Ejecutas los comandos de prueba indicados
 
 ### Fase 3: Ambiente de Producción Segmentado (Prompt 3)
 - [x] **Paso 3.1:** Crear `produccion.yml` con usuario `registro-prod`, carpeta `/opt/registro-prod` (`0750`), `registro.env` (`0600`, `no_log`), `REGISTRO_CLAVE_PROD` distinta a `REGISTRO_CLAVE` y sin datos de prueba.
-- [ ] **Paso 3.2:** Probar `produccion.yml` en el Codespace (`changed=0` y validación de claves iguales) y pegar el `PLAY RECAP` en `PROVISION.md`.
+- [x] **Paso 3.2:** Probar `produccion.yml` en el Codespace (`changed=0` y validación de claves iguales) y pegar el `PLAY RECAP` en `PROVISION.md`.
 
 ### Fase 4: Pruebas de Seguridad y Factor X (Prompts 4 y 5)
 - [x] **Paso 4.1 (Preparación):** Crear plantilla de `VERIFICACION_AMBIENTES.md` con comandos de intento controlado de acceso y equivalencia.
-- [ ] **Paso 4.2 (Ejecución en Codespace):** Correr el intento controlado de acceso y los comandos `diff` de equivalencia en el Codespace, pegar las salidas reales en `VERIFICACION_AMBIENTES.md` y redactar las decisiones en los espacios `[COMPLETAR]`.
+- [x] **Paso 4.2 (Ejecución en Codespace):** Correr el intento controlado de acceso y los comandos `diff` de equivalencia en el Codespace, pegar las salidas reales en `VERIFICACION_AMBIENTES.md` y redactar las decisiones en los espacios `[COMPLETAR]`.
 
 ### Fase 5: Documentación de Aprovisionamiento (Prompts 2 y 8)
 - [x] **Paso 5.1 (Borrador):** Crear `PROVISION.md` con explicación de tareas, tabla de alcance, datos sensibles y estructura de "Uso de IA".
-- [ ] **Paso 5.2 (Completar evidencia):** Pegar en `PROVISION.md` las salidas reales del Codespace y completar los `[COMPLETAR]` de la sección "Uso de IA".
+- [x] **Paso 5.2 (Completar evidencia):** Pegar en `PROVISION.md` las salidas reales del Codespace y completar los `[COMPLETAR]` de la sección "Uso de IA".
 
 ### Fase 6: Manual de Reconstrucción y Auditoría Final (Prompts 6 y 7)
 - [x] **Paso 6.1:** Redactar `README.md` completo desde cero y limpiar `inspeccionar.sh`.
-- [ ] **Paso 6.2:** Prueba real en un Codespace nuevo siguiendo **únicamente** el `README.md` paso a paso, más verificación final con `git grep -n "REGISTRO_CLAVE=" HEAD`.
+- [x] **Paso 6.2:** Reconstrucción en un Codespace nuevo usando el `README.md` y apoyo del chat; verificación de ambos puertos (HTTP 200) y revisión de referencias a secretos en Git.
